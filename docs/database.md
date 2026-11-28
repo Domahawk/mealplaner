@@ -1,9 +1,17 @@
 # PostgreSQL persistence
 
+## Current recipe status (TASK-19)
+
+Read-only inspection now shows the existing recipe and ingredient migrations applied
+in development. TASK-19 ran no development migration and changed no existing data.
+Recipe CRUD uses transactions and row locks; nutritional totals are calculated from
+current products on demand and are not persisted. See [recipe-api.md](recipe-api.md).
+The pending status below is the historical TASK-18 observation.
+
 ## Recipe migrations (TASK-18)
 
-Two new migrations define recipes and their ingredient pivot. They remain pending
-in development; TASK-18 ran only ordinary migrations in generated testing databases.
+Two migrations define recipes and their ingredient pivot. They remained pending
+at TASK-18; TASK-18 ran only ordinary migrations in generated testing databases.
 The pivot migration adds a unique Product `(id, user_id)` target for composite owner
 foreign keys, without changing Product rows or its original migration. Recipe
 cascade/product restriction behavior and same-owner integrity are documented in

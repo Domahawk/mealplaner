@@ -1,9 +1,10 @@
 # Recipe data model
 
 TASK-18 adds user-owned recipes and a custom ingredient pivot linked to existing
-Products. Recipe endpoints, frontend screens and nutritional calculation services
-are not implemented. Both new migrations remain pending in development; schema
-and record-writing verification ran in the guarded isolated testing environment.
+Products. TASK-19 now adds [Recipe CRUD and nutrition calculations](recipe-api.md);
+frontend screens remain future work. Read-only TASK-19 inspection shows both
+existing migrations applied in development; no TASK-19 migration ran there.
+Record-writing verification continues to use the guarded isolated testing environment.
 
 ## Schema and relationships
 
@@ -44,8 +45,8 @@ The `recipe_product` table is named explicitly in both many-to-many relationship
 
 A product can appear in multiple recipes, but only once within one recipe; combine
 repeated uses into one gram quantity. Empty recipes are structurally allowed at
-this foundation stage. TASK-19 must decide and validate its HTTP ingredient-count
-contract. Quantity and servings validation already applies to model saves, and
+the foundation stage. TASK-19 HTTP creation/replacement requires 1–100 distinct
+ingredients; existing empty foundation recipes render zero nutrition. Quantity and servings validation already applies to model saves, and
 standard custom-pivot attach/update paths use those saves.
 
 Indexes include `(user_id, name)` for owned recipes, unique `(recipe_id, product_id)`
@@ -84,10 +85,11 @@ coverage; PostgreSQL is authoritative for numeric/CHECK behavior.
 
 Laravel discovers the real `RecipePolicy`: guests are denied, visible actions are
 owner-only, and foreign private actions deny as 404. This does not filter queries or
-authenticate model saves. **TASK-19 still must implement and test HTTP authentication,
-scoped queries, Form Requests, explicit Policy calls and ownership validation for
-every submitted ingredient.** Multi-ingredient create, attach/sync and update must
-run in a transaction: native batch relationship operations are not automatically
+authenticate model saves. TASK-19 now applies and tests HTTP authentication, scoped
+queries, Form Requests, explicit Policy calls and ownership validation for every
+submitted ingredient. Its controller wraps metadata/ingredient changes in a
+transaction and locks referenced rows. Other multi-ingredient attach/sync operations
+still need explicit transactions; native batch relationships are not automatically
 all-or-nothing. See [authorization.md](authorization.md).
 
 ## Deletion and nutrition implications
@@ -105,9 +107,9 @@ explains the conflict without hiding/removing the product. Detach or replace rec
 uses before deleting their product.
 
 Products remain mutable nutrition references. No snapshots, historical nutrition
-rules or calculation service are introduced. Future calculations can use quantities,
-current per-100-g nutrition and servings; those calculations and later food-log
-history requirements belong to subsequent tasks.
+rules are introduced. TASK-19 NutritionCalculator uses exact quantities, current
+per-100-g nutrition and servings to return total/per-serving values, without storing
+totals. Later food-log history requirements remain separate work.
 
 ## Factories, tests and migration safety
 

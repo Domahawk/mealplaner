@@ -17,7 +17,8 @@ TASK-10 completes registration/login/logout within that starter. Mealplaner's
 quantity-based nutrition calculation; dated consumption records; and daily calorie,
 protein, carbohydrate, and fat totals. TASK-13 adds the Product persistence model
 and ownership Policy; TASK-14 adds authenticated Product CRUD endpoints. TASK-15 adds the integrated Product UI. TASK-18 adds Recipe/ingredient persistence;
-recipe HTTP/UI, calculations and food-log workflows remain unimplemented.
+TASK-19 adds recipe HTTP CRUD and exact total/per-serving nutrition. Recipe UI and
+food-log workflows remain unimplemented.
 
 ## Detected technology and versions
 
@@ -114,8 +115,9 @@ flowchart LR
 
 - **Laravel:** HTML entry delivery, web/API boundaries, JSON exception responses,
   liveness/readiness, native account/session authentication and owner-scoped Product
-  CRUD with Form Requests, Policy checks and API Resources. Future recipe/log logic
-  and nutrition calculations extend these boundaries.
+  and Recipe CRUD with Form Requests, Policy checks and API Resources. Recipe nutrition
+  is calculated on demand with exact decimal arithmetic; future intake logic extends
+  these boundaries.
 - **Vue:** Mealplaner Home/about/not-found screens, route titles and keyboard focus,
   navigation, authenticated Product CRUD forms/cards/pagination and deletion dialog,
   responsive presentation,
@@ -133,7 +135,8 @@ flowchart LR
   connectivity probe remains. The Product model/schema exists and is exercised in
   isolated PostgreSQL tests; read-only TASK-16 inspection confirms its development
   migration is applied. TASK-18 defines recipes and ingredient associations with
-  composite ownership FKs; their migrations remain pending in development.
+  composite ownership FKs; read-only TASK-19 inspection confirms those migrations
+  are applied in development.
   Consumption schema remains future work.
 
 ## Routing
@@ -244,8 +247,12 @@ quantity grams and many-to-many Product references. Composite foreign keys enfor
 same-owner ingredients, recipe deletion cascades associations and referenced product
 deletion is restricted. Product DELETE translates that conflict to 409; the existing
 Product dialog explains it. RecipePolicy/model guards form the foundation for
-TASK-19 HTTP enforcement. No recipe endpoints, calculations or redundant nutrition
-totals exist. New migrations remain pending in development. See [recipes.md](recipes.md).
+TASK-19 HTTP enforcement. TASK-19 now implements those routes with Form Requests,
+owner-scoped binding, eager API Resources, transactional ingredient synchronization
+and row locks. NutritionCalculator reuses installed Brick Math to sum exact decimal
+contributions and round only total/per-serving outputs; no totals are stored. The
+existing recipe migrations are now applied in development, discovered read-only.
+See [recipe-api.md](recipe-api.md) for the contract and rounding policy. See [recipes.md](recipes.md).
 
 Root `.env.example` currently documents local PostgreSQL, file sessions/cache,
 synchronous queues, log mail, application naming, and Vite/Compose settings. Real local
@@ -393,9 +400,9 @@ Development Compose configuration is not the production deployment contract.
    remain configurable. TASK-10 completes native session authentication. Resource
    ownership is documented by TASK-11, and TASK-13 adds the Product schema and Policy.
    TASK-14 implements Product CRUD; CI and local browser verification are recorded
-   separately. Remaining recipe/log APIs,
-   food-log schema, nutrition calculations and production deployment are future work;
-   TASK-18 defines recipe/ingredient persistence. `docs/NEW_PROJECT.md` is template-reuse reference, not
+   separately. TASK-18 defines recipe/ingredient persistence and TASK-19 adds Recipe
+   CRUD/nutrition. Food-log APIs/schema, recipe UI and production deployment remain
+   future work; `docs/NEW_PROJECT.md` is template-reuse reference, not
    an instruction to initialize another project inside Mealplaner.
 
 7. **Review locked development-tool advisories in scoped maintenance.** TASK-03
