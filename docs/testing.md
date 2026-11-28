@@ -172,9 +172,11 @@ They use existing factories and guarded database transactions to cover recipe an
 custom-pivot relations, required positive values, decimal precision, duplicate links,
 same-owner validation, raw composite-FK enforcement, parent ownership immutability,
 cascade/restrict behavior and Product DELETE 409/204 handling. The Product component
-suite verifies that conflict remains visible without removing the product. No recipe
-HTTP endpoints or calculation tests are claimed; TASK-19 must add its real request,
-Policy and referenced-resource HTTP regressions. See [recipes.md](recipes.md).
+suite verifies that conflict remains visible without removing the product.
+TASK-19 now adds `RecipeApiTest`, the real-cookie Recipe API case in AuthenticationTest,
+and independent `NutritionCalculatorTest`: CRUD, scoped authorization, input validation,
+empty/duplicate/unavailable references, recalculation, exact fractional/rounding cases,
+shared session/CSRF behavior, eager loading and atomic rollback after actual FK failures. See [recipes.md](recipes.md).
 
 ## Coverage and reports
 

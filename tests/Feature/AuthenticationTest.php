@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Encryption\Encrypter;
@@ -124,6 +125,26 @@ class AuthenticationTest extends TestCase
         $this->browserRequest('POST', '/api/auth/logout')->assertNoContent();
         $this->browserRequest('GET', '/api/products/'.$id)->assertUnauthorized();
         $this->assertDatabaseHas('products', ['id' => $id, 'name' => 'Updated session product']);
+    }
+
+    public function test_recipe_api_uses_existing_session_cookies_csrf_and_logout_invalidation(): void
+    {
+        $user = $this->createUser();
+        $product = Product::factory()->for($user)->create();
+        $this->browserRequest('GET', '/api/auth/session');
+        $this->browserRequest('POST', '/api/auth/login', $this->registration())->assertOk();
+        $created = $this->browserRequest('POST', '/api/recipes', [
+            'name' => 'Session recipe', 'servings' => 2,
+            'ingredients' => [['product_id' => $product->id, 'quantity_g' => '100.000']],
+        ])->assertCreated()->assertJsonPath('data.nutrition.per_serving.calories', '61.25');
+        $url = '/api/recipes/'.$created->json('data.id');
+        $this->browserRequest('GET', $url)->assertOk()->assertJsonPath('data.name', 'Session recipe');
+        $this->browserRequest('PATCH', $url, ['servings' => 5], csrf: false)->assertStatus(419);
+        $this->browserRequest('PATCH', $url, ['servings' => 5])->assertOk()->assertJsonPath('data.nutrition.per_serving.calories', '24.50');
+        $this->browserRequest('POST', '/api/auth/logout')->assertNoContent();
+        $this->browserRequest('GET', $url)->assertUnauthorized();
+        $this->browserRequest('DELETE', $url)->assertUnauthorized();
+        $this->assertDatabaseHas('recipes', ['id' => $created->json('data.id'), 'user_id' => $user->id]);
     }
 
     public function test_logout_invalidates_the_session_and_rejects_replaying_its_old_cookie(): void

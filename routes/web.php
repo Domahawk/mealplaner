@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RecipeController;
 use App\Models\Product;
+use App\Models\Recipe;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +29,18 @@ Route::bind('product', function (string $value): Product {
 });
 
 Route::apiResource('api/products', ProductController::class)
+    ->middleware(['auth', 'cache.headers:no_store;private']);
+
+Route::bind('recipe', function (string $value): Recipe {
+    $user = Auth::user();
+    abort_unless($user instanceof User, 401);
+    $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    abort_if($id === false, 404);
+
+    return $user->recipes()->findOrFail($id);
+});
+
+Route::apiResource('api/recipes', RecipeController::class)
     ->middleware(['auth', 'cache.headers:no_store;private']);
 
 Route::view('/login', 'app')->name('login');

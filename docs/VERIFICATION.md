@@ -1,5 +1,81 @@
 # Verification record
 
+## TASK-19 — Recipe CRUD API and nutrition (2026-11-09)
+
+Created `feature/task-19-recipe-api` from clean local `main` at `3d4ffc7` before
+modifying files. Reused the root Laravel application, native session/CSRF middleware,
+existing Recipe/Product models, RecipePolicy, ingredient relationships and guarded
+PostgreSQL testing infrastructure. No dependency, schema, frontend or infrastructure
+changes were needed.
+
+### Implementation
+
+Added GET/POST `/api/recipes` and GET/PUT/PATCH/DELETE `/api/recipes/{recipe}`.
+Requests validate owned distinct products, positive three-decimal gram quantities,
+positive integer servings and a 1–100 ingredient list. PATCH preserves omitted fields
+and replaces the entire ingredient collection when supplied. Lists are user-scoped,
+ID-ordered, paginated and eager-loaded. Scoped binding hides foreign/missing records
+with 404; Policies authorize every action, guests receive JSON 401 and invalid input
+returns field-keyed 422. Existing native CSRF/session behavior is preserved.
+
+Metadata and ingredient synchronization use transactions. Updates lock the owned
+recipe; references are rechecked and shared-locked in product ID order inside the
+transaction. Tests exercise a reference disappearing after validation and actual FK
+failures after an earlier ingredient write, proving full create/update rollback.
+Recipe deletion retains Products; referenced Product deletion still returns 409.
+
+The reusable NutritionCalculator uses already-installed Brick Math BigDecimal:
+exact `sum(per_100g × grams / 100)`, then half-up rounding to two decimals. Per-serving
+values divide the unrounded total before rounding. JSON uses fixed decimal strings.
+Each response reloads current Product values; no calculated totals are persisted.
+See [recipe-api.md](recipe-api.md) for the complete contract and rounding examples.
+
+### Files changed
+
+- Added `app/Http/Controllers/RecipeController.php`,
+  `app/Http/Requests/{RecipeRequest,ListRecipesRequest}.php`,
+  `app/Http/Resources/RecipeResource.php` and `app/Services/NutritionCalculator.php`.
+- Extended `routes/web.php` with owned Recipe binding and authenticated resource routes.
+- Added `tests/Feature/RecipeApiTest.php` and `tests/Unit/NutritionCalculatorTest.php`;
+  extended `tests/Feature/AuthenticationTest.php` with a real-cookie/CSRF Recipe flow.
+- Added `docs/recipe-api.md`; updated README and architecture, authorization, data-model,
+  database, testing and verification documentation to reflect implemented capabilities.
+
+### Verification results
+
+Commands ran through existing Docker services as mapped non-root users. No development
+migrations, database resets, key changes or existing-data writes were performed.
+
+| Command/check                                     | Result                                                                                                                                                                                                                   |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `backend composer quality`                        | Passed Pint (74 files) and PHPStan/Larastan level 8.                                                                                                                                                                     |
+| `backend composer test:coverage`                  | Passed 442 PostgreSQL tests / 8,370 assertions; no failures, errors or skips. PHP statement coverage 348/350 (99.43%); reports generated under ignored `coverage/` and `test-results/`.                                  |
+| `backend composer test:sqlite`                    | Passed 378 tests / 4,480 assertions in memory.                                                                                                                                                                           |
+| `frontend npm run quality`                        | Passed zero-warning ESLint, Prettier and strict Vue TSC.                                                                                                                                                                 |
+| `frontend npm run test:unit`                      | Passed all 63 existing frontend tests.                                                                                                                                                                                   |
+| `frontend npm run build` / `npm run verify:build` | Passed production build/type checking and asset/PWA verification.                                                                                                                                                        |
+| `php artisan migrate:status`                      | Read-only: all existing migrations, including recipes and ingredient pivot, already applied in development. No new migration was created or run there.                                                                   |
+| Actual HTTP, isolated Laravel/PostgreSQL runtime  | Passed session bootstrap/registration, guest rejection, CSRF rejection/success, Recipe CRUD, fractions/servings, ingredient replacement, cross-user 404/422, Product-driven recalculation, pagination and safe deletion. |
+
+Backend feature/unit tests additionally cover required/nullable fields, malformed IDs,
+invalid query parameters, empty and duplicate ingredient lists, numeric bounds and
+precision, deleted/inaccessible references, Policy denials, no owner metadata leakage,
+private response headers, eager loading, validation without mutation and transactional
+rollback. Unit calculations cover sum-before-rounding, no double rounding, large totals,
+empty legacy recipes and invalid calculator inputs.
+
+The real HTTP probe booted an independent temporary server with generated restricted
+PostgreSQL credentials before Laravel started. It exercised real cookie/header requests,
+then stopped that server and removed only its own database, role and temporary session
+files. Canonical suites likewise verified restricted database identity and cleaned up
+only their generated resources. Development data remained untouched.
+
+### Limitations
+
+Recipe frontend screens and food intake/history snapshots remain future work.
+Browser rendering/HMR and hosted CI were not rerun for this backend-only task.
+No commit, push, merge or PR was performed. Active branch: `feature/task-19-recipe-api`.
+
 ## TASK-18 — Recipe models and relationships (2026-11-09)
 
 Created `feature/task-18-recipe-models` from clean local `main` at `908b48b` before

@@ -39,7 +39,8 @@ product CRUD, validation and pagination. The [Products interface](docs/product-u
 now provides create/edit forms, deletion confirmation and pagination at `/products`.
 TASK-16 adds case-insensitive name/brand search, optional nutrition ranges and
 shareable URL state, with debounced requests and filtered pagination.
-Recipes and food logs have no endpoints yet.
+The [Recipe REST API](docs/recipe-api.md) now provides owned CRUD, transactional
+ingredients and calculated total/per-serving nutrition. Food logs have no endpoints yet.
 
 [TASK-12 security verification](docs/security-verification.md) covers the current
 account flows, session invalidation/concurrency, CSRF, throttling and client-state
@@ -47,27 +48,22 @@ handling. It records resolved defects and the limits of local MVP verification.
 
 Planned MVP capabilities, **not yet implemented**:
 
-1. Create recipes from existing products and specified quantities.
-2. Calculate recipe calories, protein, carbohydrates, and fat automatically.
-3. Record consumption by date.
-4. View daily calorie and macronutrient totals.
+1. Recipe frontend screens using the implemented CRUD/nutrition API.
+2. Record consumption by date.
+3. View daily calorie and macronutrient totals.
 
 The User, Product and Recipe models, migrations, native factories and ownership
 Policies exist. TASK-18 adds recipe/ingredient persistence and safe product-reference
-deletion; recipe HTTP/UI and nutrition calculations remain future work.
+deletion. TASK-19 adds recipe HTTP CRUD and exact nutrition calculation; recipe UI
+and food intake remain future work.
 The [product data model](docs/products.md) stores exact per-100-g nutrition and optional
-package information. Product CRUD endpoints and the integrated Vue UI now exist;
-the recipe/ingredient schema is defined but its development migrations remain pending;
-food-log schema remains future work;
-read-only TASK-16 inspection now confirms the products migration is applied in
-development. TASK-16 ran no development migrations. PostgreSQL 18.6
-connectivity, existing migration compatibility, and committed-record persistence
-across reconnects are verified in an isolated test database. Development migration
-history now records the users migration, applied only after confirming the local
-database was empty. Read-only TASK-13 status inspection shows the existing users
-and cache migrations applied and the new products migration pending at that time; TASK-13 ran
-no development migration. Local cache and sessions use files. Docker lifecycle verification is recorded in [VERIFICATION.md](docs/VERIFICATION.md);
-Mealplaner domain workflows remain future work. See [database.md](docs/database.md).
+package information. Read-only TASK-19 inspection confirms all existing migrations,
+including recipes and ingredients, are applied in development. TASK-19 ran no
+development migrations or existing-data writes. PostgreSQL connectivity, migration
+compatibility and reconnect persistence are verified in isolated testing databases.
+Local cache and sessions use files. See [database.md](docs/database.md) for safe
+migration procedures and [VERIFICATION.md](docs/VERIFICATION.md) for historical results.
+Food-log schema and daily intake workflows remain future work.
 
 ## Detected stack
 
@@ -286,12 +282,20 @@ unrelated application feature is introduced.
 
 ## Verification commands and current results
 
+TASK-19 passes **442 PostgreSQL tests / 8,370 assertions**, **378 optional SQLite
+tests / 4,480 assertions**, **63 frontend tests**, both quality gates and production
+build/artifact checks. PHP statement coverage is **99.43%** (348/350). Real HTTP checks
+in an isolated runtime verify Recipe CRUD, cookies/CSRF, ownership, ingredient
+replacement, live Product nutrition recalculation and deletion integrity. No
+frontend changes, dependencies or development-data writes were required. See the
+[Recipe API contract](docs/recipe-api.md) and [verification record](docs/VERIFICATION.md).
+
 TASK-18 passes **367 PostgreSQL tests / 6,803 assertions**, **303 optional SQLite
 tests / 3,457 assertions**, **63 frontend tests**, both quality gates and production
 build/artifact checks. Recipes and ingredients now have validated relationships,
 same-owner model/database constraints and safe cascade/restrict behavior. Referenced
-Product deletion returns 409 with a clear dialog message. Both new migrations remain
-pending in development; no development records were changed. See the
+Product deletion returns 409 with a clear dialog message. At TASK-18 verification,
+both new migrations were pending in development; no development records were changed. See the
 [recipe data model](docs/recipes.md) and [verification record](docs/VERIFICATION.md).
 
 TASK-16 passes **62 frontend tests**, **303 PostgreSQL tests / 5,773 assertions**,
@@ -421,6 +425,8 @@ setup, and its HMR test temporarily edits source. Do not remove database volumes
   confirmation, pagination, request/session handling and local prerequisites.
 - [Product API](docs/product-api.md): session-authenticated CRUD endpoints, JSON shapes,
   precision validation, pagination and ownership enforcement.
+- [Recipe API](docs/recipe-api.md): endpoints, ingredient replacement, authorization,
+  atomic writes and exact total/per-serving nutrition calculations.
 - [Recipe data model](docs/recipes.md): ingredient quantities, same-owner constraints,
   relationships, factories, safe deletion and TASK-19 HTTP boundaries.
 - [Product data model](docs/products.md): per-100-g units, exact decimals, constraints,
