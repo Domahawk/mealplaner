@@ -8,6 +8,7 @@ import NotFoundView from '../views/NotFoundView.vue';
 import AuthenticationView from '../views/AuthenticationView.vue';
 import AccountView from '../views/AccountView.vue';
 import ProductsView from '../views/ProductsView.vue';
+import RecipesView from '../views/RecipesView.vue';
 
 declare module 'vue-router' {
     interface RouteMeta {
@@ -43,6 +44,12 @@ export const routes: RouteRecordRaw[] = [
         name: 'products',
         component: ProductsView,
         meta: { title: 'Products | Mealplaner', requiresAuth: true },
+    },
+    {
+        path: '/recipes',
+        name: 'recipes',
+        component: RecipesView,
+        meta: { title: 'Recipes | Mealplaner', requiresAuth: true },
     },
     {
         path: '/:pathMatch(.*)*',

@@ -523,7 +523,9 @@ h2 {
     gap: 8px;
     align-content: start;
 }
-.product-form input {
+.product-form input,
+.product-form select,
+.product-form textarea {
     width: 100%;
     min-width: 0;
     padding: 12px;
@@ -534,11 +536,14 @@ h2 {
     border-radius: 6px;
 }
 .product-form input:focus-visible,
+.product-form select:focus-visible,
+.product-form textarea:focus-visible,
 .products-view h1:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
 }
-.product-form input[aria-invalid='true'] {
+.product-form input[aria-invalid='true'],
+.product-form textarea[aria-invalid='true'] {
     border: 2px solid var(--accent);
 }
 .nutrition-fields {
@@ -670,6 +675,47 @@ h2 {
 }
 @media (min-width: 701px) {
     .nutrition-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.recipe-picker {
+    display: grid;
+    gap: 16px;
+    padding: 16px;
+    background: var(--background);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.recipe-picker input {
+    flex: 1 1 180px;
+}
+.recipe-ingredients {
+    display: grid;
+    gap: 16px;
+    padding-left: 24px;
+    margin: 0;
+}
+.recipe-ingredient {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+.recipe-ingredient .secondary-button {
+    margin-top: 8px;
+}
+.recipe-description {
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+.recipe-form textarea {
+    resize: vertical;
+}
+.recipe-nutrition {
+    display: grid;
+    gap: 0 24px;
+}
+@media (min-width: 701px) {
+    .recipe-form .recipe-nutrition {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

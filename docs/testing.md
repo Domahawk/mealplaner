@@ -178,6 +178,14 @@ and independent `NutritionCalculatorTest`: CRUD, scoped authorization, input val
 empty/duplicate/unavailable references, recalculation, exact fractional/rounding cases,
 shared session/CSRF behavior, eager loading and atomic rollback after actual FK failures. See [recipes.md](recipes.md).
 
+TASK-20 adds `tests/frontend/recipes.test.ts` for Recipe forms, ingredient interactions,
+exact preview rounding, authoritative API nutrition, CRUD/CSRF, pagination and states,
+nested validation, confirmation, session failures, duplicate submissions and stale
+responses. `RecipesPageTest` verifies the protected `/recipes` entry and reserved
+namespace using the same guarded transactions. The full frontend suite retains
+Product tests after extracting the shared deletion dialog. Build verification and
+the production browser test cover the private Recipe PWA exclusion.
+
 ## Coverage and reports
 
 The PHP development image includes pinned **Xdebug 3.5.3**, with `xdebug.mode=off`

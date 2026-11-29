@@ -125,7 +125,9 @@ and rejects nonpositive servings/quantities. See [Brick Math](https://github.com
 Every API response calculates from its freshly loaded ingredients, current Product
 nutrition and servings. Subsequent GET/list results reflect Product edits without
 rewriting recipes. No calculated total or historical snapshot is persisted or cached.
-Food intake history, snapshots and frontend recipe screens remain future work.
+The [Recipe UI](recipe-ui.md) uses these responses for saved nutrition and follows
+the same rounding rules for local previews. Food intake history and snapshots remain
+future work.
 
 ## Authorization and atomicity
 

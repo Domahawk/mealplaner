@@ -1,5 +1,65 @@
 # Verification record
 
+## TASK-20 — Recipe management UI (2026-11-28)
+
+Created `feature/task-20-recipe-ui` from clean local `main` before editing. Added
+protected `/recipes` navigation, paginated recipe cards/details, create/edit forms,
+searchable paginated product selection, inline ingredient quantities/removal and a
+shared native deletion dialog. Total/per-serving nutrition uses API responses for
+saved recipes and exact BigInt decimal previews in the editor. Laravel field errors,
+request states, session failures, duplicate submission guards and stale-response
+handling follow the existing same-origin integration. See [recipe-ui.md](recipe-ui.md).
+
+### Files changed
+
+- Added `resources/js/views/RecipesView.vue`, `resources/js/lib/recipes.ts`, and
+  `resources/js/components/{RecipeForm,RecipeProductPicker,RecipeNutrition,DeleteResourceDialog}.vue`.
+- Updated `resources/js/{App.vue,router/index.ts,lib/products.ts}`,
+  `resources/js/components/DeleteProductDialog.vue` and `resources/css/app.css` for
+  navigation, shared Product parsing, existing dialog reuse and native form styling.
+- Updated `routes/web.php`, `vite.config.ts` and `scripts/verify-build.mjs` for the
+  protected HTML entry and private SPA/PWA namespace exclusion.
+- Added `tests/frontend/recipes.test.ts` and `tests/Feature/RecipesPageTest.php`;
+  extended `tests/e2e/application.spec.ts` with the private Recipe offline rejection.
+- Added `docs/recipe-ui.md`; updated README, architecture, Recipe API, testing and
+  this verification record.
+
+### Executed verification
+
+Commands ran in the existing Docker services as their mapped users. The canonical
+backend commands booted the guarded testing environment with generated restricted
+PostgreSQL identities and removed only their temporary database/login. No development
+migrations, resets, dependency installs or existing-data writes were performed.
+
+| Command/check                     | Result                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backend composer quality`        | Passed Pint (75 files) and PHPStan/Larastan.                                                                                                                                                                                                                                                                                                                |
+| `frontend npm run quality`        | Passed zero-warning ESLint, Prettier and strict Vue TSC.                                                                                                                                                                                                                                                                                                    |
+| `backend composer test`           | Passed 445 tests / 8,414 assertions; no failures or skips.                                                                                                                                                                                                                                                                                                  |
+| `backend composer test:coverage`  | Passed the same 445 tests / 8,414 assertions; PHP line coverage 349/351 (99.43%).                                                                                                                                                                                                                                                                           |
+| `frontend npm run test:unit`      | Passed 79 tests, including 16 new Recipe tests and all 31 existing Product tests.                                                                                                                                                                                                                                                                           |
+| `frontend npm run test:coverage`  | Passed 79 tests; overall statement coverage 93.31%, line coverage 95.89%. Recipe API/preview module: 100% statements/lines.                                                                                                                                                                                                                                 |
+| `frontend npm run build`          | Passed production compilation with strict type checking.                                                                                                                                                                                                                                                                                                    |
+| `frontend npm run verify:build`   | Passed entry/assets/PWA checks, including private Recipe namespace exclusion.                                                                                                                                                                                                                                                                               |
+| Chrome responsive/keyboard checks | Passed at 320, 390, 768 and 1440 pixels using the production bundle with synthetic API responses. Verified navigation, ingredient selection, changing grams/live previews, create/edit/delete, native modal safe focus, Tab/Shift+Tab, Escape, focus restoration, no document reloads, no horizontal overflow and no runtime errors. Screenshots inspected. |
+| Documentation links / diff        | Relative links checked; `git diff --check` passed.                                                                                                                                                                                                                                                                                                          |
+
+Coverage reports remain in ignored `coverage/` and `test-results/`. Browser tooling
+was copied from the installed locked packages to a temporary runner and used installed
+host Chrome; no package/browser downloads or application service restarts were needed.
+The browser probe intercepted all API requests with synthetic fixtures, so it did not
+write application data. Vue tests exercise the actual transport against mocked HTTP;
+the full backend suite separately exercises the real Recipe API and owner boundaries.
+
+### Limits
+
+No checks remain failed or blocked. Optional SQLite, HMR, the complete production
+service-worker/offline browser suite, real-device installation and hosted CI were not
+rerun. The production browser exclusion assertion was extended but that browser suite
+was not executed; the generated-worker build assertion passed. Browser CRUD checks
+used synthetic API responses, not a live database-backed account.
+No commit, push, merge or PR was performed. Active branch: `feature/task-20-recipe-ui`.
+
 ## TASK-19 — Recipe CRUD API and nutrition (2026-11-09)
 
 Created `feature/task-19-recipe-api` from clean local `main` at `3d4ffc7` before
