@@ -64,6 +64,7 @@ watch(
                 <RouterLink to="/about" active-class="active">About</RouterLink>
                 <template v-if="auth.user">
                     <RouterLink to="/products" active-class="active">Products</RouterLink>
+                    <RouterLink to="/recipes" active-class="active">Recipes</RouterLink>
                     <RouterLink to="/account" active-class="active">Account</RouterLink>
                     <button
                         type="button"

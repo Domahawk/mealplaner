@@ -11,6 +11,10 @@ assert.equal(pwa.scope, '/');
 assert.equal(pwa.display, 'standalone');
 assert.equal(pwa.icons.length, 3);
 assert.ok(worker.includes('/build/offline.html'));
+assert.ok(
+    worker.includes('|recipes)'),
+    'Private recipe pages must be excluded from the offline shell',
+);
 const precacheUrls = [...worker.matchAll(/url:"([^"]+)"/g)].map((match) => match[1]);
 assert.ok(precacheUrls.some((url) => url.startsWith('/build/assets/')));
 for (const url of precacheUrls) {

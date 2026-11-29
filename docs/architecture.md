@@ -17,8 +17,8 @@ TASK-10 completes registration/login/logout within that starter. Mealplaner's
 quantity-based nutrition calculation; dated consumption records; and daily calorie,
 protein, carbohydrate, and fat totals. TASK-13 adds the Product persistence model
 and ownership Policy; TASK-14 adds authenticated Product CRUD endpoints. TASK-15 adds the integrated Product UI. TASK-18 adds Recipe/ingredient persistence;
-TASK-19 adds recipe HTTP CRUD and exact total/per-serving nutrition. Recipe UI and
-food-log workflows remain unimplemented.
+TASK-19 adds recipe HTTP CRUD and exact total/per-serving nutrition. TASK-20 adds
+the authenticated Recipe UI; food-log workflows remain unimplemented.
 
 ## Detected technology and versions
 
@@ -119,7 +119,7 @@ flowchart LR
   is calculated on demand with exact decimal arithmetic; future intake logic extends
   these boundaries.
 - **Vue:** Mealplaner Home/about/not-found screens, route titles and keyboard focus,
-  navigation, authenticated Product CRUD forms/cards/pagination and deletion dialog,
+  navigation, authenticated Product and Recipe CRUD forms/cards/pagination and shared deletion dialog,
   responsive presentation,
   loading/error/success connectivity states, theme preference, and PWA update notice.
   Future user workflows extend these existing components and conventions.
@@ -174,6 +174,10 @@ owner relationship before filtering, totals and pagination; no index/schema or
 external search service is added. The Vue filter component and URL-state composable
 preserve criteria/page across refresh and history navigation, debounce typing and
 ignore stale requests/navigation. See [Product UI](product-ui.md) and the API contract.
+TASK-20 adds the protected `/recipes` HTML entry and Vue route with the same private
+SPA/PWA namespace boundaries. Recipe state is local to its page, typed API calls
+reuse the cookie/XSRF transport, and native BigInt previews match backend decimal
+rounding while saved nutrition uses API output. See [Recipe UI](recipe-ui.md).
 `/api/products` supports GET/POST and `/{product}` supports GET/PUT/PATCH/DELETE.
 The API prefix is already reserved from both SPA and PWA fallbacks. See
 [product-api.md](product-api.md) for validation and response contracts.

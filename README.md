@@ -40,7 +40,9 @@ now provides create/edit forms, deletion confirmation and pagination at `/produc
 TASK-16 adds case-insensitive name/brand search, optional nutrition ranges and
 shareable URL state, with debounced requests and filtered pagination.
 The [Recipe REST API](docs/recipe-api.md) now provides owned CRUD, transactional
-ingredients and calculated total/per-serving nutrition. Food logs have no endpoints yet.
+ingredients and calculated total/per-serving nutrition. The [Recipes interface](docs/recipe-ui.md)
+provides authenticated recipe CRUD, ingredient editing and live nutritional previews at
+`/recipes`. Food logs have no endpoints yet.
 
 [TASK-12 security verification](docs/security-verification.md) covers the current
 account flows, session invalidation/concurrency, CSRF, throttling and client-state
@@ -48,14 +50,13 @@ handling. It records resolved defects and the limits of local MVP verification.
 
 Planned MVP capabilities, **not yet implemented**:
 
-1. Recipe frontend screens using the implemented CRUD/nutrition API.
-2. Record consumption by date.
-3. View daily calorie and macronutrient totals.
+1. Record consumption by date.
+2. View daily calorie and macronutrient totals.
 
 The User, Product and Recipe models, migrations, native factories and ownership
 Policies exist. TASK-18 adds recipe/ingredient persistence and safe product-reference
-deletion. TASK-19 adds recipe HTTP CRUD and exact nutrition calculation; recipe UI
-and food intake remain future work.
+deletion. TASK-19 adds recipe HTTP CRUD and exact nutrition calculation; TASK-20 adds its Vue
+management interface. Food intake remains future work.
 The [product data model](docs/products.md) stores exact per-100-g nutrition and optional
 package information. Read-only TASK-19 inspection confirms all existing migrations,
 including recipes and ingredients, are applied in development. TASK-19 ran no
@@ -122,7 +123,7 @@ existing Pinia instance and Vue Router, and mounts `App.vue` into `#app`.
 There is one root package manifest, lockfile, Vite configuration, and deployment.
 
 HTML5-history routes include `/` (`welcome` route name), `/about`, `/login`,
-`/register`, protected `/account` and `/products`, and the Not Found catch-all, with page-specific
+`/register`, protected `/account`, `/products` and `/recipes`, and the Not Found catch-all, with page-specific
 titles. Laravel continues handling API, health, storage, and worker namespaces
 separately. Pinia stores manage theme, connectivity and session-backed account state.
 The authentication guard restores server-owned identity before private navigation;
